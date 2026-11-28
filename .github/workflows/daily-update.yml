@@ -1,0 +1,42 @@
+name: Daily channel update
+
+# Checks ZensaiZombie's channel every morning and publishes any change.
+# 02:30 UTC = 08:00 IST. GitHub can start scheduled runs a few minutes late.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-channel-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Look for new videos and fresh numbers
+        run: python scripts/update_site.py
+
+      - name: Publish the change
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "Nothing new today — the page is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Daily update: refresh videos and channel numbers"
+          git push
