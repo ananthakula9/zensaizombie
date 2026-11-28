@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
-"""Refresh the ZensaiZombie page from his public YouTube channel.
+"""Refresh the ZensaiZombie page from his two public YouTube channels.
 
 Runs in GitHub Actions every morning (see .github/workflows/daily-update.yml).
 It does three things and nothing else:
 
-  1. Reads the channel's public RSS feed and puts any new upload at the top of
-     the video grid (keeping the newest MAX_CARDS cards, dropping the oldest).
-  2. Reads the subscriber / video / total-view numbers from the channel About
-     page and writes them into the stats block.
-  3. Updates the "checked on" dates next to those numbers.
+  1. Reads the RSS feed of his main channel (@ZensaiZombie) and has his new
+     uploads replace the cards in the main video grid, newest first, keeping
+     MAX_CARDS of them.
+  2. Reads the RSS feed of his second channel (@ZensaiExtra) and fills the
+     "From my extras channel" grid, keeping MAX_EXTRA_CARDS of them.
+  3. Reads the subscriber / video / total-view numbers from the main channel's
+     About page and writes them into the stats block, with the checked-on date.
 
 If the About page cannot be read, the stats and their dates are left exactly as
-they are, so the page never claims a date it did not verify. Everything else in
+ they are, so the page never claims a date it did not verify. Everything else in
 index.html is preserved byte for byte.
 
 Usage:
-  python scripts/update_site.py                  # update index.html in place
-  python scripts/update_site.py --check          # report, write nothing
-  python scripts/update_site.py --feed-file x.xml  # test against a saved feed
+  python scripts/update_site.py                    # update index.html in place
+  python scripts/update_site.py --check            # report, write nothing
+  python scripts/update_site.py --feed-file main.xml --extras-feed-file extra.xml
 """
 
 from __future__ import annotations
@@ -36,9 +38,14 @@ LOCAL_TZ = timezone.utc
 
 CHANNEL_HANDLE = "ZensaiZombie"
 CHANNEL_ID = "UCJZ9Id60SrgKO5UBnkxM6hw"
+EXTRAS_CHANNEL_ID = "UCKc7PcY9RU38-SvWsxAHvBA"
+
 FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
+EXTRAS_FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={EXTRAS_CHANNEL_ID}"
 ABOUT_URL = f"https://www.youtube.com/@{CHANNEL_HANDLE}/about"
+
 MAX_CARDS = 7
+MAX_EXTRA_CARDS = 3
 TIMEOUT = 30
 
 USER_AGENT = (
@@ -46,11 +53,12 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
+# The two grids are found by these exact markers.
 GRID_OPEN = '<div class="video-grid">'
+EXTRAS_GRID_OPEN = '<div class="video-grid" id="extras-videos">'
 GRID_CLOSE = "\n        </div>"
 CARD_SEP = "\n\n"
 CARD_INDENT = " " * 10
-CARD_CLASS = '<article class="video-card reveal">'
 
 NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
@@ -67,7 +75,7 @@ def fetch(url: str) -> str:
 
 
 def read_feed(xml_text: str) -> list[dict]:
-    """Newest-first list of {id, title, published} from the channel RSS feed."""
+    """Newest-first list of {id, title, published} from a channel RSS feed."""
     root = ET.fromstring(xml_text)
     videos = []
     for entry in root.findall("atom:entry", NS):
@@ -140,13 +148,13 @@ def video_card(video: dict) -> str:
           </article>"""
 
 
-def split_grid(page: str) -> tuple[int, int, list[str]]:
+def split_grid(page: str, open_marker: str) -> tuple[int, int, list[str]]:
     """(start, end, cards) where page[start:end] is the grid's inner HTML.
 
     Each card is returned without its leading indentation, so it can be re-laid
     out with CARD_INDENT and CARD_SEP exactly as the page already writes them.
     """
-    open_at = page.index(GRID_OPEN) + len(GRID_OPEN)
+    open_at = page.index(open_marker) + len(open_marker)
     close_at = page.index(GRID_CLOSE, open_at)
     inner = page[open_at:close_at]
     cards = re.findall(r'<article class="video-card reveal">.*?</article>', inner, re.S)
@@ -158,14 +166,16 @@ def card_id(card: str) -> str | None:
     return found.group(1) if found else None
 
 
-def update_grid(page: str, videos: list[dict]) -> tuple[str, list[str]]:
+def update_grid(
+    page: str, videos: list[dict], open_marker: str, max_cards: int
+) -> tuple[str, list[str]]:
     """Newest feed order, new cards added, oldest cards dropped. Returns notes."""
-    start, end, existing = split_grid(page)
+    start, end, existing = split_grid(page, open_marker)
     by_id = {card_id(card): card for card in existing if card_id(card)}
     notes = []
 
     ordered, seen = [], set()
-    for video in videos[:MAX_CARDS]:
+    for video in videos[:max_cards]:
         card = by_id.get(video["id"])
         if card is None:
             card = video_card(video)
@@ -179,7 +189,7 @@ def update_grid(page: str, videos: list[dict]) -> tuple[str, list[str]]:
             ordered.append(card)
             notes.append(f"dropped {video_id} (no longer in the feed)")
 
-    ordered = ordered[:MAX_CARDS]
+    ordered = ordered[:max_cards]
     inner = "".join(
         ("\n" if index == 0 else CARD_SEP) + CARD_INDENT + card
         for index, card in enumerate(ordered)
@@ -199,10 +209,10 @@ def update_stats(page: str, stats: dict, today: date) -> tuple[str, list[str]]:
     if count:
         notes.append(f"subscribers → {stats['subs']}")
 
-    notes_pattern = re.compile(
+    videos_pattern = re.compile(
         r'(class="stat-value">)(\d+)(</p>\s*<p class="stat-label">Videos published</p>)'
     )
-    page, count = notes_pattern.subn(
+    page, count = videos_pattern.subn(
         lambda m: m.group(1) + stats["videos"] + m.group(3), page, count=1
     )
     if count:
@@ -243,10 +253,28 @@ def update_stats(page: str, stats: dict, today: date) -> tuple[str, list[str]]:
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
+def load_feed(path: str | None, url: str, label: str) -> list[dict] | None:
+    try:
+        if path:
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+        else:
+            text = fetch(url)
+        videos = read_feed(text)
+    except Exception as error:
+        print(f"warning: could not read the {label} feed ({error})", file=sys.stderr)
+        return None
+    if not videos:
+        print(f"warning: the {label} feed had no videos", file=sys.stderr)
+        return None
+    return videos
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", default="index.html", help="page to update")
-    parser.add_argument("--feed-file", help="read the RSS feed from a file (testing)")
+    parser.add_argument("--feed-file", help="read the main RSS feed from a file (testing)")
+    parser.add_argument("--extras-feed-file", help="read the extras RSS feed from a file (testing)")
     parser.add_argument("--about-file", help="read the About page from a file (testing)")
     parser.add_argument("--check", action="store_true", help="report changes, write nothing")
     args = parser.parse_args()
@@ -258,22 +286,22 @@ def main() -> int:
         print(f"error: cannot read {args.file}: {error}", file=sys.stderr)
         return 1
 
-    try:
-        if args.feed_file:
-            with open(args.feed_file, encoding="utf-8") as handle:
-                feed_text = handle.read()
-        else:
-            feed_text = fetch(FEED_URL)
-        videos = read_feed(feed_text)
-    except Exception as error:
-        print(f"error: could not read the channel feed: {error}", file=sys.stderr)
+    notes: list[str] = []
+
+    main_videos = load_feed(args.feed_file, FEED_URL, "main channel")
+    if not main_videos:
+        print("error: the main channel feed could not be read; leaving the page alone", file=sys.stderr)
         return 1
 
-    if not videos:
-        print("error: the channel feed had no videos; leaving the page alone", file=sys.stderr)
-        return 1
+    page, grid_notes = update_grid(original, main_videos, GRID_OPEN, MAX_CARDS)
+    notes += grid_notes
 
-    page, notes = update_grid(original, videos)
+    extras_videos = load_feed(args.extras_feed_file, EXTRAS_FEED_URL, "extras channel")
+    if extras_videos and EXTRAS_GRID_OPEN in page:
+        page, extras_notes = update_grid(page, extras_videos, EXTRAS_GRID_OPEN, MAX_EXTRA_CARDS)
+        notes += [f"extras: {note}" for note in extras_notes]
+    elif extras_videos:
+        print("warning: no extras grid on the page; extras uploads skipped", file=sys.stderr)
 
     try:
         about_html = (
