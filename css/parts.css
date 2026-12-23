@@ -8,7 +8,7 @@
   .about-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 }
 
-.about-copy p { color: #e8d8cd; max-width: 68ch; }
+.about-copy p { color: #e3d4f7; max-width: 68ch; }
 .about-copy strong { color: #fff; }
 
 .fact-list {
@@ -46,12 +46,12 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #c7ac9d;
+  color: #c6b5dc;
   margin-bottom: 0.15rem;
 }
 .glance dd { margin: 0; font-size: 0.95rem; word-break: break-word; }
 
-.micro { font-size: 0.82rem; color: #c7ac9d; margin-top: 1rem; }
+.micro { font-size: 0.82rem; color: #c6b5dc; margin-top: 1rem; }
 
 /* --------------------------- videos --------------------------- */
 .video-grid {
@@ -112,7 +112,7 @@
   height: 56px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(24, 10, 5, 0.55), var(--block-shadow);
+  box-shadow: 0 0 0 4px rgba(12, 5, 24, 0.55), var(--block-shadow);
   position: relative;
   transition: transform 0.16s ease, background-color 0.16s ease;
 }
@@ -142,7 +142,7 @@
   margin: 0 0 0.35rem;
   color: var(--text);
 }
-.video-date { font-size: 0.82rem; color: #c7ac9d; margin: 0; }
+.video-date { font-size: 0.82rem; color: #c6b5dc; margin: 0; }
 
 /* --------------------------- categories --------------------------- */
 .cat-grid {
@@ -176,7 +176,7 @@
   width: 44px;
   height: 44px;
   margin-bottom: 0.9rem;
-  background: rgba(255, 122, 51, 0.1);
+  background: rgba(162, 89, 255, 0.1);
   border: 2px solid var(--line);
   color: var(--accent);
   font-size: 1.15rem;
@@ -198,22 +198,9 @@
   border: 1px solid var(--line);
   border-radius: 2px;
   color: var(--accent);
-  background: rgba(255, 122, 51, 0.06);
+  background: rgba(162, 89, 255, 0.06);
 }
 
-.todo {
-  color: var(--warn);
-  font-size: 0.92em;
-}
-.todo--block {
-  display: block;
-  margin-top: 1rem;
-  padding: 0.6rem 0.7rem;
-  border: 1px dashed rgba(255, 209, 102, 0.45);
-  border-radius: 2px;
-  background: rgba(255, 209, 102, 0.06);
-  line-height: 1.5;
-}
 
 /* --------------------------- stats --------------------------- */
 .stat-grid {
@@ -238,7 +225,7 @@
   bottom: -20px;
   width: 60px;
   height: 60px;
-  background: rgba(255, 122, 51, 0.05);
+  background: rgba(162, 89, 255, 0.05);
   transform: rotate(15deg);
 }
 .stat-value {
@@ -256,9 +243,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.stat-note { font-size: 0.82rem; color: #c7ac9d; margin: 0.5rem 0 0; line-height: 1.45; }
-.stat-card--todo { border-style: dashed; border-color: rgba(255, 209, 102, 0.35); }
-.stat-card--todo .stat-value { color: var(--warn); font-size: clamp(1.1rem, 0.95rem + 0.8vw, 1.4rem); }
+.stat-note { font-size: 0.82rem; color: #c6b5dc; margin: 0.5rem 0 0; line-height: 1.45; }
 
 /* --------------------------- socials --------------------------- */
 .social-grid {
@@ -292,12 +277,11 @@ a.social-card:hover {
 .social-name { font-family: var(--font-pixel); font-size: 1.05rem; color: var(--accent); }
 .social-handle { font-size: 0.88rem; color: var(--muted); word-break: break-word; }
 .social-go { position: absolute; top: 0.85rem; right: 1rem; color: var(--accent); font-size: 1.1rem; }
-.social-card--todo { border-style: dashed; opacity: 0.75; }
 
 /* --------------------------- contact --------------------------- */
 .contact {
   background:
-    radial-gradient(60% 90% at 50% 0%, rgba(255, 122, 51, 0.12), transparent 70%),
+    radial-gradient(60% 90% at 50% 0%, rgba(162, 89, 255, 0.12), transparent 70%),
     var(--bg-alt);
   border-block: 2px solid var(--line-soft);
   text-align: center;
@@ -315,7 +299,7 @@ a.social-card:hover {
 /* --------------------------- join band --------------------------- */
 .join {
   background:
-    radial-gradient(70% 100% at 50% 0%, rgba(255, 122, 51, 0.16), transparent 70%),
+    radial-gradient(70% 100% at 50% 0%, rgba(162, 89, 255, 0.16), transparent 70%),
     var(--panel);
   border-block: 2px solid var(--line-soft);
   text-align: center;
@@ -333,7 +317,7 @@ a.social-card:hover {
 /* --------------------------- footer --------------------------- */
 .site-footer {
   padding-block: clamp(2rem, 5vw, 3rem);
-  background: #0a0503;
+  background: #07040c;
   border-top: 2px solid var(--line-soft);
 }
 .footer-inner { display: grid; gap: 0.6rem; justify-items: center; text-align: center; }
@@ -354,7 +338,7 @@ a.social-card:hover {
 .footer-credit strong { color: var(--accent); font-weight: 700; }
 .footer-small {
   font-size: 0.82rem;
-  color: #b49b8c;
+  color: #b29fc9;
   max-width: 60ch;
   margin: 0;
   line-height: 1.6;
@@ -380,8 +364,8 @@ a.social-card:hover {
 }
 
 @media (prefers-contrast: more) {
-  :root { --muted: #f3ddd0; --line: #6b3f2c; }
-  .hero-sub, .about-copy p, .cat-card p { color: #f6e9e1; }
+  :root { --muted: #ecdcff; --line: #63418a; }
+  .hero-sub, .about-copy p, .cat-card p { color: #f0e6ff; }
 }
 
 /* --------------------------- print (nice-to-have) --------------------------- */
