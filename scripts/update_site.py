@@ -10,11 +10,8 @@ It does three things and nothing else:
   2. Reads the RSS feed of his second channel (@ZensaiExtra) and fills the
      "From my extras channel" grid, keeping MAX_EXTRA_CARDS of them.
   3. Reads the subscriber / video / total-view numbers from the main channel's
-     About page and writes them into the stats block, with the checked-on date.
-
-If the About page cannot be read, the stats and their dates are left exactly as
- they are, so the page never claims a date it did not verify. Everything else in
-index.html is preserved byte for byte.
+     About page and writes them into the stats block. The page shows no "as of"
+     date: if the About page cannot be read, the old numbers are left alone.
 
 Usage:
   python scripts/update_site.py                    # update index.html in place
@@ -30,11 +27,9 @@ import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
-# The job runs at 02:30 UTC (08:00 IST), so the UTC date is the same day in
-# India — the "checked on" dates stay in step with his own calendar.
-LOCAL_TZ = timezone.utc
+# The job runs at 02:30 UTC (08:00 IST).
 
 CHANNEL_HANDLE = "ZensaiZombie"
 CHANNEL_ID = "UCJZ9Id60SrgKO5UBnkxM6hw"
@@ -93,7 +88,7 @@ def read_feed(xml_text: str) -> list[dict]:
 
 
 def read_stats(about_html: str) -> dict | None:
-    """{'subs': '1.08K', 'videos': '12', 'views': '197,918'} — None if not found."""
+    """{'subs': '1.09K', 'videos': '14', 'views': '203,752'} — None if not found."""
     # The About page carries the real numbers in its aboutChannelViewModel block.
     block = about_html
     marker = about_html.find('aboutChannelViewModel":')
@@ -197,10 +192,8 @@ def update_grid(
     return page[:start] + inner + page[end:], notes
 
 
-def update_stats(page: str, stats: dict, today: date) -> tuple[str, list[str]]:
+def update_stats(page: str, stats: dict) -> tuple[str, list[str]]:
     notes = []
-    short = f"{today.day} {today.strftime('%b %Y')}"  # 28 Nov 2026
-    long = f"{today.day} {today.strftime('%B %Y')}"  # 28 November 2026
 
     subs_pattern = re.compile(
         r'(class="stat-value">)([^<]+)(</p>\s*<p class="stat-label">Subscribers</p>)'
@@ -219,11 +212,10 @@ def update_stats(page: str, stats: dict, today: date) -> tuple[str, list[str]]:
         notes.append(f"videos → {stats['videos']}")
 
     views_pattern = re.compile(
-        r'(class="stat-value">)([\d,]+)(</p>\s*<p class="stat-label">Total channel views</p>'
-        r'\s*<p class="stat-note">As of )([^<]*)(</p>)'
+        r'(class="stat-value">)([\d,]+)(</p>\s*<p class="stat-label">Total channel views</p>)'
     )
     page, count = views_pattern.subn(
-        lambda m: m.group(1) + stats["views"] + m.group(3) + short + m.group(5), page, count=1
+        lambda m: m.group(1) + stats["views"] + m.group(3), page, count=1
     )
     if count:
         notes.append(f"total views → {stats['views']}")
@@ -234,19 +226,6 @@ def update_stats(page: str, stats: dict, today: date) -> tuple[str, list[str]]:
     )
     if count:
         notes.append(f"see-all → {stats['videos']} videos")
-
-    # Every "checked on" date, now that the numbers really were checked.
-    page, micro = re.subn(
-        r"(Figures last checked )\d{1,2} [A-Z][a-z]{2} \d{4}", lambda m: m.group(1) + short, page
-    )
-    page, lead = re.subn(
-        r"(Straight from my channel, )\d{1,2} [A-Z][a-z]+ \d{4}", lambda m: m.group(1) + long, page
-    )
-    page, footer = re.subn(
-        r"(Channel figures checked )\d{1,2} [A-Z][a-z]{2} \d{4}", lambda m: m.group(1) + short, page
-    )
-    if micro + lead + footer:
-        notes.append(f"dates → {short}")
     return page, notes
 
 
@@ -313,10 +292,10 @@ def main() -> int:
         stats = None
 
     if stats:
-        page, stat_notes = update_stats(page, stats, datetime.now(LOCAL_TZ).date())
+        page, stat_notes = update_stats(page, stats)
         notes += stat_notes
     else:
-        print("warning: channel numbers not parsed; stats and dates left unchanged", flush=True)
+        print("warning: channel numbers not parsed; stats left unchanged", flush=True)
 
     if page == original:
         print("Page already up to date — nothing to publish.")
