@@ -5,20 +5,19 @@
    ===================================================================== */
 
 :root {
-  /* palette — nether orange on dark stone. EDIT these to re-theme */
-  --bg: #0d0806;
-  --bg-alt: #150c08;
-  --panel: #1b100b;
-  --panel-2: #241510;
-  --line: #4a2a1c;
-  --line-soft: #362016;
-  --accent: #ff7a33;
-  --accent-bright: #ffa15c;
-  --accent-deep: #c2501c;
-  --accent-ink: #180a05;
-  --text: #f7ece5;
-  --muted: #c7ac9d;
-  --warn: #ffd166;
+  /* palette — purple on dark stone. EDIT these to re-theme */
+  --bg: #0a0610;
+  --bg-alt: #110a1a;
+  --panel: #190f26;
+  --panel-2: #241634;
+  --line: #45285f;
+  --line-soft: #321f47;
+  --accent: #a259ff;
+  --accent-bright: #c08cff;
+  --accent-deep: #6d2fc7;
+  --accent-ink: #12061f;
+  --text: #f4eeff;
+  --muted: #c6b5dc;
 
   /* type */
   --font-pixel: "Pixelify Sans", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
@@ -99,7 +98,7 @@ p:last-child { margin-bottom: 0; }
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(13, 8, 6, 0.92);
+  background: rgba(10, 6, 16, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 2px solid var(--line-soft);
 }
@@ -150,7 +149,7 @@ p:last-child { margin-bottom: 0; }
   line-height: 1.1;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: var(--block-shadow), 0 0 0 rgba(255, 122, 51, 0);
+  box-shadow: var(--block-shadow), 0 0 0 rgba(162, 89, 255, 0);
   animation: discordPulse 2.6s ease-in-out infinite;
 }
 .header-discord:hover,
@@ -163,7 +162,7 @@ p:last-child { margin-bottom: 0; }
 
 /* Traitor SMP tab — deliberately louder than the rest of the header.
    Violet because that is the SMP's own colour, so it reads as a different
-   thing next to the orange Discord button instead of competing with it. */
+   thing next to the purple Discord button instead of competing with it. */
 .header-traitor {
   display: inline-flex;
   align-items: center;
@@ -212,8 +211,8 @@ p:last-child { margin-bottom: 0; }
 }
 
 @keyframes discordPulse {
-  0%, 100% { box-shadow: var(--block-shadow), 0 0 0 0 rgba(255, 122, 51, 0.45); }
-  50% { box-shadow: var(--block-shadow), 0 0 0 6px rgba(255, 122, 51, 0); }
+  0%, 100% { box-shadow: var(--block-shadow), 0 0 0 0 rgba(162, 89, 255, 0.45); }
+  50% { box-shadow: var(--block-shadow), 0 0 0 6px rgba(162, 89, 255, 0); }
 }
 
 @media (max-width: 26rem) {
@@ -331,8 +330,8 @@ p:last-child { margin-bottom: 0; }
   position: absolute;
   inset: -20%;
   background-image:
-    linear-gradient(rgba(255, 122, 51, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 122, 51, 0.07) 1px, transparent 1px);
+    linear-gradient(rgba(162, 89, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(162, 89, 255, 0.07) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
@@ -343,20 +342,20 @@ p:last-child { margin-bottom: 0; }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60% 55% at 50% 0%, rgba(255, 122, 51, 0.16), transparent 70%),
-    radial-gradient(45% 45% at 85% 80%, rgba(194, 80, 28, 0.14), transparent 70%);
+    radial-gradient(60% 55% at 50% 0%, rgba(162, 89, 255, 0.16), transparent 70%),
+    radial-gradient(45% 45% at 85% 80%, rgba(109, 47, 199, 0.14), transparent 70%);
 }
 
 .hero-blocks { position: absolute; inset: 0; }
 
-/* 3D-ish grass blocks */
+/* 3D-ish minecraft-style blocks */
 .mc-block {
   position: absolute;
   width: clamp(38px, 8vw, 76px);
   aspect-ratio: 1;
-  background-color: #45251a;
+  background-color: #3a2358;
   background-image:
-    linear-gradient(180deg, #ff8a45 0 24%, #c2501c 24% 28%, transparent 28%),
+    linear-gradient(180deg, #b777ff 0 24%, #6d2fc7 24% 28%, transparent 28%),
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 6px, transparent 6px 12px),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 6px, transparent 6px 12px);
   box-shadow:
@@ -398,7 +397,7 @@ p:last-child { margin-bottom: 0; }
     inset: -2rem -1rem;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(120% 90% at 15% 45%, rgba(13, 8, 6, 0.94), rgba(13, 8, 6, 0.66) 62%, rgba(13, 8, 6, 0) 100%);
+    background: radial-gradient(120% 90% at 15% 45%, rgba(10, 6, 16, 0.94), rgba(10, 6, 16, 0.66) 62%, rgba(10, 6, 16, 0) 100%);
   }
 }
 
@@ -417,8 +416,8 @@ p:last-child { margin-bottom: 0; }
   margin: 0 0 0.5rem;
   color: var(--text);
   text-shadow:
-    0 3px 0 #8f3a12,
-    0 6px 0 #5c250c,
+    0 3px 0 #5a1fa8,
+    0 6px 0 #3b1470,
     0 14px 32px rgba(0, 0, 0, 0.7);
   letter-spacing: 0.01em;
   word-break: break-word;
@@ -450,7 +449,7 @@ p:last-child { margin-bottom: 0; }
 .hero-note {
   font-size: 0.82rem;
   letter-spacing: 0.02em;
-  color: #c7ac9d;
+  color: #c6b5dc;
   margin: 0;
   text-transform: uppercase;
 }
@@ -490,7 +489,7 @@ p:last-child { margin-bottom: 0; }
 .btn--ghost:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(255, 122, 51, 0.06);
+  background: rgba(162, 89, 255, 0.06);
 }
 .btn--lg { font-size: 1.05rem; padding-inline: 1.5rem; }
 .btn-icon { font-size: 0.8em; }
