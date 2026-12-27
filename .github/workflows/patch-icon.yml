@@ -1,0 +1,31 @@
+name: Point favicon to mirror copy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace logo URL in index.html
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = 'https://zensaizombie.vercel.app/assets/logo.jpg'
+          new = 'https://zensaizombie-fan-site-c72mhv.freebuff.site/assets/logo.jpg'
+          print('occurrences', s.count(old))
+          s = s.replace(old, new)
+          p.write_text(s, encoding='utf-8')
+          PY
+          git config user.name "logo-bot"
+          git config user.email "logo-bot@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "nothing to change"; else git commit -m "Use mirror-hosted logo URL for favicon and structured data"; git push; fi
